@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOOD HUB - Your School, Your Market.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#fff1f5',
+              100: '#ffe4ec',
+              200: '#fecdd9',
+              300: '#fda4ba',
+              400: '#fb7194',
+              500: '#f43f6e',
+              600: '#e11d52',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #fafafa; color: #334155; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-pink-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('buyer')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-500 flex items-center justify-center text-white font-bold shadow-sm">
+          FH
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-slate-800 leading-none">FOOD HUB</h1>
+          <p class="text-[11px] text-brand-500 font-medium">Your School, Your Market.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="nav-buyer-btn" onclick="switchView('buyer')" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-brand-50 text-brand-600">ตลาดอาหาร</button>
+        <button id="nav-seller-btn" onclick="switchView('seller')" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">จัดการร้านค้า</button>
+        <button id="nav-admin-btn" onclick="switchView('admin')" class="hidden px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Admin</button>
+
+        <button id="cart-btn" onclick="openCartModal()" class="relative p-2 rounded-xl bg-pink-50 text-brand-600 hover:bg-pink-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span id="cart-badge" class="absolute -top-1 -right-1 bg-brand-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
+
+        <div id="user-area" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANNOUNCEMENT BANNER -->
+  <div id="announcement-bar" class="bg-brand-50 border-b border-brand-100 px-4 py-2 text-xs text-brand-700 hidden">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 truncate">
+        <span class="px-2 py-0.5 bg-brand-500 text-white rounded font-semibold text-[10px]">ประกาศ</span>
+        <span id="announcement-text" class="truncate font-medium"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: BUYER / MARKETPLACE ==================== -->
+    <section id="view-buyer" class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <!-- Tabs for Buyer -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
+        <div class="flex gap-2">
+          <button onclick="setBuyerTab('explore')" id="btab-explore" class="px-4 py-2 rounded-xl text-sm font-medium bg-brand-500 text-white">เลือกซื้ออาหาร</button>
+          <button onclick="setBuyerTab('orders')" id="btab-orders" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">คำสั่งซื้อของฉัน</button>
+          <button onclick="openSellerApplyModal()" id="btn-become-seller" class="px-4 py-2 rounded-xl text-sm font-medium border border-brand-200 text-brand-600 hover:bg-brand-50">+ เปิดร้านค้าในโรงเรียน</button>
+        </div>
+        <div class="flex flex-1 max-w-md gap-2">
+          <input id="search-input" oninput="renderMarketplace()" type="text" placeholder="ค้นหาเมนูอาหาร เครื่องดื่ม หรือชื่อร้าน..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-400">
+        </div>
+      </div>
+
+      <!-- Explore Sub-tab -->
+      <div id="buyer-explore-panel" class="space-y-6">
+        <!-- Categories -->
+        <div id="category-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Shops Strip -->
+        <div>
+          <h2 class="text-base font-bold text-slate-800 mb-3">ร้านค้าที่เปิดให้บริการ</h2>
+          <div id="shops-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Products Grid -->
+        <div>
+          <h2 class="text-base font-bold text-slate-800 mb-3">เมนูอาหารและเครื่องดื่มทั้งหมด</h2>
+          <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- My Orders Sub-tab -->
+      <div id="buyer-orders-panel" class="hidden space-y-4">
+        <h2 class="text-lg font-bold text-slate-800">ประวัติและสถานะคำสั่งซื้อของฉัน</h2>
+        <div id="buyer-orders-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SELLER DASHBOARD ==================== -->
+    <section id="view-seller" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <div id="seller-content"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: ADMIN DASHBOARD ==================== -->
+    <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 py-6">
+      <div class="flex flex-col md:flex-row gap-6">
+        <!-- Admin Sidebar (11 Menus) -->
+        <aside class="w-full md:w-64 bg-white rounded-2xl border border-slate-200/80 p-3 h-fit shadow-sm shrink-0">
+          <div class="px-3 py-2.5 mb-2 border-b border-slate-100">
+            <p class="text-xs text-slate-400">ระบบผู้ดูแลระบบ</p>
+            <p class="font-bold text-slate-800">ADMIN PANEL</p>
+          </div>
+          <nav class="space-y-1 text-sm" id="admin-sidebar-nav">
+            <button onclick="setAdminTab('overview')" data-tab="overview" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium bg-brand-50 text-brand-600">1. ภาพรวมระบบ</button>
+            <button onclick="setAdminTab('users')" data-tab="users" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">2. จัดการสมาชิก</button>
+            <button onclick="setAdminTab('shops')" data-tab="shops" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">3. จัดการร้านค้า</button>
+            <button onclick="setAdminTab('approve')" data-tab="approve" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">4. อนุมัติร้านค้า</button>
+            <button onclick="setAdminTab('products')" data-tab="products" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">5. จัดการเมนูอาหาร</button>
+            <button onclick="setAdminTab('orders')" data-tab="orders" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">6. จัดการคำสั่งซื้อ</button>
+            <button onclick="setAdminTab('reviews')" data-tab="reviews" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">7. จัดการรีวิว</button>
+            <button onclick="setAdminTab('announcements')" data-tab="announcements" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">8. ประกาศข่าวสาร</button>
+            <button onclick="setAdminTab('reports')" data-tab="reports" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">9. รายงานและสถิติ</button>
+            <button onclick="setAdminTab('settings')" data-tab="settings" class="admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50">10. ตั้งค่าระบบ</button>
+            <button onclick="logoutUser()" class="w-full text-left px-3 py-2 rounded-xl font-medium text-rose-600 hover:bg-rose-50 mt-2 border-t border-slate-100 pt-2.5">11. ออกจากระบบ</button>
+          </nav>
+        </aside>
+
+        <!-- Admin Main Workspace -->
+        <div id="admin-workspace" class="flex-1 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm min-h-[520px]"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== AUTH MODAL (WITH SAVED ACCOUNTS MEMORY) ==================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-pink-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">เข้าสู่ระบบ FOOD HUB</h3>
+          <p class="text-xs text-slate-500">ระบบจดจำบัญชีผู้ใช้งานอัตโนมัติ</p>
+        </div>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+
+      <!-- Saved Accounts List (Remembered Users) -->
+      <div id="saved-accounts-box" class="hidden mb-5 p-3.5 rounded-xl bg-brand-50/70 border border-brand-100">
+        <p class="text-xs font-semibold text-brand-700 mb-2">บัญชีที่จดจำไว้ในเครื่องนี้ (คลิกเพื่อเข้าสู่ระบบทันที):</p>
+        <div id="saved-accounts-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex bg-slate-100 p-1 rounded-xl mb-4 text-xs font-medium">
+        <button id="auth-tab-login" onclick="switchAuthMode('login')" class="flex-1 py-2 rounded-lg bg-white text-slate-800 shadow-xs">เข้าสู่ระบบ</button>
+        <button id="auth-tab-register" onclick="switchAuthMode('register')" class="flex-1 py-2 rounded-lg text-slate-500">สมัครสมาชิกใหม่</button>
+        <button id="auth-tab-admin" onclick="switchAuthMode('admin')" class="flex-1 py-2 rounded-lg text-slate-500">ตั้งค่า Admin</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อผู้ใช้งาน หรือ อีเมล</label>
+          <input id="login-identifier" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="กรอกชื่อผู้ใช้หรืออีเมล">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">รหัสผ่าน</label>
+          <input id="login-password" type="password" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="••••••">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm">เข้าสู่ระบบ</button>
+      </form>
+
+      <!-- Register Form (BUYER only - RBAC prevents self-assigning ADMIN) -->
+      <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อ-นามสกุล / ชื่อเล่น</label>
+          <input id="reg-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="เช่น สตางค์ ม.6/1">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">อีเมล หรือ รหัสนักเรียน</label>
+          <input id="reg-email" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="student@school.ac.th">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ห้องเรียน</label>
+          <input id="reg-classroom" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="เช่น ม.6/1">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">รหัสผ่าน</label>
+          <input id="reg-password" type="password" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="กำหนดรหัสผ่าน">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm">สมัครสมาชิก (ผู้ซื้อ)</button>
+      </form>
+
+      <!-- Initial Admin Setup (No hardcoded password in source code) -->
+      <form id="form-admin-setup" onsubmit="handleAdminSetup(event)" class="hidden space-y-3">
+        <p class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          กำหนดรหัส Master Key สำหรับสร้างบัญชีผู้ดูแลระบบเริ่มต้น (ไม่มีการฝังรหัสผ่านตายตัวไว้ในโค้ด)
+        </p>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อผู้ดูแลระบบ</label>
+          <input id="adm-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Admin สภาเด็ก">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">อีเมลผู้ดูแลระบบ</label>
+          <input id="adm-email" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="admin@school.ac.th">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">รหัสผ่าน Admin</label>
+          <input id="adm-pass" type="password" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ตั้งค่า / ยืนยัน Master Security Key</label>
+          <input id="adm-master-key" type="password" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="กรอก Master Key ของโรงเรียน">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm">สร้างบัญชี ADMIN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CART & PRE-ORDER MODAL ==================== -->
+  <div id="cart-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-slate-800">ตะกร้าและสั่งจองอาหารล่วงหน้า</h3>
+        <button onclick="closeCartModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <div id="cart-items-list" class="space-y-2.5 mb-4"></div>
+      <form onsubmit="submitOrder(event)" class="space-y-3 border-t border-slate-100 pt-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อผู้รับอาหาร</label>
+            <input id="order-buyer-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ห้องเรียน</label>
+            <input id="order-classroom" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="เช่น ม.6/1">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">วันที่รับอาหาร</label>
+            <input id="order-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">เวลารับอาหาร</label>
+            <input id="order-time" type="time" required value="12:00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+          </div>
+        </div>
+        <div class="flex justify-between items-center pt-2 font-bold text-base">
+          <span>ยอดรวมทั้งหมด</span>
+          <span id="cart-total-price" class="text-brand-600">0 ฿</span>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm">ยืนยันการสั่งจองอาหาร</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SELLER APPLICATION MODAL ==================== -->
+  <div id="seller-apply-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-slate-800">สมัครเปิดร้านค้าในโรงเรียน</h3>
+        <button onclick="document.getElementById('seller-apply-modal').classList.add('hidden')" class="text-slate-400 text-xl">&times;</button>
+      </div>
+      <form onsubmit="submitShopApplication(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อร้านค้า</label>
+          <input id="apply-shop-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="เช่น ครัวคุณน้อง ม.6">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">รายละเอียดร้านค้า / จุดรับอาหาร</label>
+          <textarea id="apply-shop-desc" required rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="ขายอาหารตามสั่ง เครื่องดื่ม รับของที่โรงอาหารโต๊ะ 4"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm">ส่งคำขอเปิดร้านค้า (รอ Admin อนุมัติ)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== REVIEW MODAL ==================== -->
+  <div id="review-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-slate-800">ให้คะแนนและรีวิวร้านค้า</h3>
+        <button onclick="document.getElementById('review-modal').classList.add('hidden')" class="text-slate-400 text-xl">&times;</button>
+      </div>
+      <form onsubmit="submitReview(event)" class="space-y-3">
+        <input type="hidden" id="review-order-id">
+        <input type="hidden" id="review-shop-id">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">คะแนนความพึงพอใจ (1 - 5 ดาว)</label>
+          <select id="review-rating" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+            <option value="5">⭐⭐⭐⭐⭐ (5 ดาว - อร่อยมาก)</option>
+            <option value="4">⭐⭐⭐⭐ (4 ดาว - ดี)</option>
+            <option value="3">⭐⭐⭐ (3 ดาว - ปานกลาง)</option>
+            <option value="2">⭐⭐ (2 ดาว - พอใช้)</option>
+            <option value="1">⭐ (1 ดาว - ควรปรับปรุง)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ความคิดเห็นเพิ่มเติม</label>
+          <textarea id="review-comment" required rows="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" placeholder="เขียนรีวิวอาหารหรือการบริการ..."></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm">ส่งรีวิว</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATABASE & PERSISTENT STATE (LOCALSTORAGE + SYNC READY) ====================
+    const DB_KEY = 'FOOD_HUB_DB_V1';
+    const SESSION_KEY = 'FOOD_HUB_CURRENT_USER';
+    const SAVED_USERS_KEY = 'FOOD_HUB_REMEMBERED_USERS';
+
+    const defaultDB = {
+      masterKeyHash: null,
+      settings: { schoolName: 'โรงเรียนมัธยมศึกษาตัวอย่าง', allowNewShops: true },
+      categories: ['ทั้งหมด', 'อาหารจานเดียว', 'เครื่องดื่ม', 'ขนมหวาน', 'ของทานเล่น'],
+      users: [
+        { id: 'u_seller1', name: 'พี่เมย์ ครัวชานม', email: 'may@school.ac.th', classroom: 'ม.6/2', password: '123', role: 'SELLER', status: 'ACTIVE' },
+        { id: 'u_buyer1', name: 'สตางค์ ม.6/1', email: 'satang@school.ac.th', classroom: 'ม.6/1', password: '123', role: 'BUYER', status: 'ACTIVE' }
+      ],
+      shops: [
+        { id: 's_1', ownerId: 'u_seller1', name: 'Pink Milk & Bakery', desc: 'ชานมไข่มุก นมชมพู และขนมปังปิ้ง โรงอาหารซุ้ม 2', status: 'APPROVED', isOpen: true },
+        { id: 's_2', ownerId: 'u_buyer1', name: 'ข้าวมันไก่เด็กนักเรียน', desc: 'ข้าวมันไก่ต้ม-ไก่ทอด น้ำจิ้มรสเด็ด ซุ้ม 5', status: 'PENDING', isOpen: false }
+      ],
+      products: [
+        { id: 'p_1', shopId: 's_1', name: 'นมชมพูเย็นวิปครีม', category: 'เครื่องดื่ม', price: 25, stock: 30, image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80' },
+        { id: 'p_2', shopId: 's_1', name: 'ปังปิ้งเนยนมสตรอว์เบอร์รี', category: 'ขนมหวาน', price: 20, stock: 25, image: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&w=400&q=80' },
+        { id: 'p_3', shopId: 's_1', name: 'ข้าวไข่ข้นกุ้งสด', category: 'อาหารจานเดียว', price: 40, stock: 15, image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=400&q=80' },
+        { id: 'p_4', shopId: 's_1', name: 'นักเก็ตไก่ทอดกรอบ', category: 'ของทานเล่น', price: 30, stock: 20, image: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=400&q=80' }
+      ],
+      orders: [
+        {
+          id: 'ORD-1001', buyerId: 'u_buyer1', buyerName: 'สตางค์ ม.6/1', classroom: 'ม.6/1',
+          shopId: 's_1', items: [{ productId: 'p_1', name: 'นมชมพูเย็นวิปครีม', price: 25, qty: 2 }],
+          total: 50, pickupDate: new Date().toISOString().split('T')[0], pickupTime: '12:10',
+          status: 'COMPLETED', reviewed: false, createdAt: new Date().toLocaleString('th-TH')
+        }
+      ],
+      reviews: [
+        { id: 'r_1', shopId: 's_1', buyerName: 'ธัญวรัตน์ ม.6/1', rating: 5, comment: 'นมชมพูหอมหวานกำลังดี รับของตรงเวลาครับ', hidden: false, createdAt: 'วันนี้' }
+      ],
+      announcements: [
+        { id: 'a_1', title: 'ยินดีต้อนรับสู่ FOOD HUB! สั่งจองอาหารล่วงหน้าก่อนพักเที่ยง ลดเวลาต่อคิวได้แล้ววันนี้', active: true }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || defaultDB;
+    let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
+    let rememberedUsers = JSON.parse(localStorage.getItem(SAVED_USERS_KEY)) || [];
+    let cart = [];
+    let selectedCategory = 'ทั้งหมด';
+    let currentAdminTab = 'overview';
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function rememberUserAccount(user) {
+      const idx = rememberedUsers.findIndex(u => u.id === user.id);
+      const compactUser = { id: user.id, name: user.name, email: user.email, role: user.role, classroom: user.classroom };
+      if (idx > -1) rememberedUsers[idx] = compactUser;
+      else rememberedUsers.unshift(compactUser);
+      localStorage.setItem(SAVED_USERS_KEY, JSON.stringify(rememberedUsers));
+    }
+
+    function setCurrentUser(user) {
+      currentUser = user;
+      if (user) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+        rememberUserAccount(user);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+      }
+      updateUIForUser();
+    }
+
+    // ==================== RBAC & NAVIGATION ====================
+    function updateUIForUser() {
+      const userArea = document.getElementById('user-area');
+      const sellerBtn = document.getElementById('nav-seller-btn');
+      const adminBtn = document.getElementById('nav-admin-btn');
+
+      sellerBtn.classList.add('hidden');
+      adminBtn.classList.add('hidden');
+
+      if (!currentUser) {
+        userArea.innerHTML = `<button onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-xs">เข้าสู่ระบบ</button>`;
+        switchView('buyer');
+        return;
+      }
+
+      if (currentUser.role === 'SELLER' || db.shops.some(s => s.ownerId === currentUser.id)) {
+        sellerBtn.classList.remove('hidden');
+      }
+      if (currentUser.role === 'ADMIN') {
+        adminBtn.classList.remove('hidden');
+      }
+
+      userArea.innerHTML = `
+        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+          <div class="text-right">
+            <p class="text-xs font-bold text-slate-800 leading-none">${currentUser.name}</p>
+            <p class="text-[10px] text-brand-500 font-semibold">${currentUser.role}</p>
+          </div>
+          <button onclick="logoutUser()" class="ml-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-rose-600 hover:bg-rose-50">ออก</button>
+        </div>
+      `;
+    }
+
+    function switchView(view) {
+      // Server/Data-level RBAC check
+      if (view === 'admin' && (!currentUser || currentUser.role !== 'ADMIN')) {
+        alert('ไม่มีสิทธิ์เข้าถึงหน้าผู้ดูแลระบบ (ADMIN Only)');
+        return;
+      }
+      document.getElementById('view-buyer').classList.add('hidden');
+      document.getElementById('view-seller').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      if (view === 'buyer') renderMarketplace();
+      if (view === 'seller') renderSellerDashboard();
+      if (view === 'admin') renderAdminWorkspace();
+    }
+
+    // ==================== AUTHENTICATION & LOGOUT (NO REDIRECT TO REGISTER) ====================
+    function openAuthModal(mode = 'login') {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderSavedAccounts();
+      switchAuthMode(mode);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderSavedAccounts() {
+      const box = document.getElementById('saved-accounts-box');
+      const list = document.getElementById('saved-accounts-list');
+      if (!rememberedUsers.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = rememberedUsers.map(u => `
+        <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-brand-100 shadow-2xs">
+          <button type="button" onclick="quickLogin('${u.id}')" class="flex-1 text-left flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-600 font-bold text-xs flex items-center justify-center">${u.name.charAt(0)}</div>
+            <div>
+              <p class="text-xs font-bold text-slate-800">${u.name}</p>
+              <p class="text-[10px] text-slate-400">${u.email} • <span class="text-brand-500 font-semibold">${u.role}</span></p>
+            </div>
+          </button>
+          <button type="button" onclick="forgetSavedUser('${u.id}')" title="ลบบัญชีที่จำไว้" class="text-slate-300 hover:text-rose-500 px-2 text-sm">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function quickLogin(userId) {
+      const user = db.users.find(u => u.id === userId);
+      if (!user) return alert('ไม่พบข้อมูลบัญชีนี้ในระบบ');
+      if (user.status === 'SUSPENDED') return alert('บัญชีนี้ถูกระงับการใช้งานโดยผู้ดูแลระบบ');
+      setCurrentUser(user);
+      closeAuthModal();
+      if (user.role === 'ADMIN') switchView('admin');
+      else if (user.role === 'SELLER') switchView('seller');
+      else switchView('buyer');
+    }
+
+    function forgetSavedUser(userId) {
+      rememberedUsers = rememberedUsers.filter(u => u.id !== userId);
+      localStorage.setItem(SAVED_USERS_KEY, JSON.stringify(rememberedUsers));
+      renderSavedAccounts();
+    }
+
+    function switchAuthMode(mode) {
+      ['login', 'register', 'admin'].forEach(m => {
+        document.getElementById(`auth-tab-${m}`).className = m === mode
+          ? 'flex-1 py-2 rounded-lg bg-white text-slate-800 shadow-xs font-semibold'
+          : 'flex-1 py-2 rounded-lg text-slate-500';
+      });
+      document.getElementById('form-login').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('form-register').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('form-admin-setup').classList.toggle('hidden', mode !== 'admin');
+
+      // Auto-fill last remembered user into login input
+      if (mode === 'login' && rememberedUsers.length > 0) {
+        document.getElementById('login-identifier').value = rememberedUsers[0].email;
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const iden = document.getElementById('login-identifier').value.trim();
+      const pass = document.getElementById('login-password').value;
+      const user = db.users.find(u => (u.email === iden || u.name === iden) && u.password === pass);
+      if (!user) return alert('ชื่อผู้ใช้งาน/อีเมล หรือรหัสผ่านไม่ถูกต้อง');
+      if (user.status === 'SUSPENDED') return alert('บัญชีนี้ถูกระงับการใช้งาน');
+      setCurrentUser(user);
+      closeAuthModal();
+      if (user.role === 'ADMIN') switchView('admin');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const classroom = document.getElementById('reg-classroom').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      if (db.users.some(u => u.email === email)) return alert('อีเมลหรือรหัสนี้ถูกใช้งานแล้ว');
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name, email, classroom, password,
+        role: 'BUYER', // Enforced BUYER role on public signup
+        status: 'ACTIVE'
+      };
+      db.users.push(newUser);
+      saveDB();
+      setCurrentUser(newUser);
+      closeAuthModal();
+    }
+
+    function handleAdminSetup(e) {
+      e.preventDefault();
+      const name = document.getElementById('adm-name').value.trim();
+      const email = document.getElementById('adm-email').value.trim();
+      const password = document.getElementById('adm-pass').value;
+      const masterKey = document.getElementById('adm-master-key').value;
+
+      if (!db.masterKeyHash) {
+        db.masterKeyHash = btoa(masterKey);
+      } else if (btoa(masterKey) !== db.masterKeyHash) {
+        return alert('Master Security Key ไม่ถูกต้อง');
+      }
+
+      const adminUser = {
+        id: 'adm_' + Date.now(),
+        name, email, classroom: 'ADMIN', password,
+        role: 'ADMIN', status: 'ACTIVE'
+      };
+      db.users.push(adminUser);
+      saveDB();
+      setCurrentUser(adminUser);
+      closeAuthModal();
+      switchView('admin');
+    }
+
+    // Logout: Keeps remembered user list and opens Login tab directly (NEVER redirects to register)
+    function logoutUser() {
+      const lastUser = currentUser;
+      setCurrentUser(null);
+      openAuthModal('login');
+      if (lastUser) {
+        document.getElementById('login-identifier').value = lastUser.email;
+      }
+    }
+
+    // ==================== BUYER MARKETPLACE ====================
+    function renderAnnouncements() {
+      const activeAnn = db.announcements.find(a => a.active);
+      const bar = document.getElementById('announcement-bar');
+      if (activeAnn) {
+        bar.classList.remove('hidden');
+        document.getElementById('announcement-text').textContent = activeAnn.title;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function setBuyerTab(tab) {
+      document.getElementById('buyer-explore-panel').classList.toggle('hidden', tab !== 'explore');
+      document.getElementById('buyer-orders-panel').classList.toggle('hidden', tab !== 'orders');
+      document.getElementById('btab-explore').className = tab === 'explore'
+        ? 'px-4 py-2 rounded-xl text-sm font-medium bg-brand-500 text-white'
+        : 'px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100';
+      document.getElementById('btab-orders').className = tab === 'orders'
+        ? 'px-4 py-2 rounded-xl text-sm font-medium bg-brand-500 text-white'
+        : 'px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100';
+      if (tab === 'orders') renderBuyerOrders();
+    }
+
+    function renderMarketplace() {
+      renderAnnouncements();
+      // Categories
+      document.getElementById('category-filters').innerHTML = db.categories.map(cat => `
+        <button onclick="selectedCategory='${cat}';renderMarketplace()" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap ${selectedCategory === cat ? 'bg-brand-500 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-pink-50'}">
+          ${cat}
+        </button>
+      `).join('');
+
+      // Approved Shops
+      const approvedShops = db.shops.filter(s => s.status === 'APPROVED');
+      document.getElementById('shops-list').innerHTML = approvedShops.map(shop => {
+        const shopReviews = db.reviews.filter(r => r.shopId === shop.id && !r.hidden);
+        const avgRating = shopReviews.length ? (shopReviews.reduce((a, b) => a + b.rating, 0) / shopReviews.length).toFixed(1) : 'ใหม่';
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h3 class="font-bold text-sm text-slate-800 truncate">${shop.name}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${shop.isOpen ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}">
+                  ${shop.isOpen ? 'เปิดร้าน' : 'ปิดชั่วคราว'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 line-clamp-2">${shop.desc}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-50 flex items-center justify-between text-xs">
+              <span class="text-amber-500 font-semibold">★ ${avgRating} (${shopReviews.length} รีวิว)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Products
+      const keyword = document.getElementById('search-input').value.toLowerCase();
+      const filtered = db.products.filter(p => {
+        const shop = db.shops.find(s => s.id === p.shopId);
+        if (!shop || shop.status !== 'APPROVED') return false;
+        const matchCat = selectedCategory === 'ทั้งหมด' || p.category === selectedCategory;
+        const matchKey = p.name.toLowerCase().includes(keyword) || shop.name.toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      document.getElementById('products-grid').innerHTML = filtered.map(p => {
+        const shop = db.shops.find(s => s.id === p.shopId);
+        const canBuy = shop && shop.isOpen && p.stock > 0;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-2xs flex flex-col">
+            <img src="${p.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80'}" alt="${p.name}" class="w-full h-36 object-cover bg-pink-50">
+            <div class="p-3.5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                  <span>${shop.name}</span>
+                  <span class="bg-pink-50 text-brand-600 px-2 py-0.5 rounded">${p.category}</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-800">${p.name}</h4>
+                <p class="text-xs text-slate-400 mt-0.5">คงเหลือ ${p.stock} ชิ้น</p>
+              </div>
+              <div class="mt-3 flex items-center justify-between">
+                <span class="font-bold text-brand-600 text-base">${p.price} ฿</span>
+                <button ${!canBuy ? 'disabled' : ''} onclick="addToCart('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${canBuy ? 'bg-brand-500 hover:bg-brand-600 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                  ${canBuy ? '+ สั่งจอง' : 'ไม่พร้อมขาย'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCart(productId) {
+      if (!currentUser) return openAuthModal('login');
+      const prod = db.products.find(p => p.id === productId);
+      if (!prod) return;
+      if (cart.length > 0 && cart[0].shopId !== prod.shopId) {
+        if (!confirm('ตะกร้ามีสินค้าจากร้านอื่นอยู่ ต้องการล้างตะกร้าเพื่อสั่งร้านนี้แทนหรือไม่?')) return;
+        cart = [];
+      }
+      const existing = cart.find(c => c.productId === productId);
+      if (existing) existing.qty++;
+      else cart.push({ productId: prod.id, shopId: prod.shopId, name: prod.name, price: prod.price, qty: 1 });
+      document.getElementById('cart-badge').textContent = cart.reduce((a, b) => a + b.qty, 0);
+    }
+
+    function openCartModal() {
+      if (!currentUser) return openAuthModal('login');
+      const modal = document.getElementById('cart-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('order-buyer-name').value = currentUser.name;
+      document.getElementById('order-classroom').value = currentUser.classroom || '';
+      document.getElementById('order-date').value = new Date().toISOString().split('T')[0];
+      renderCartItems();
+    }
+
+    function closeCartModal() {
+      document.getElementById('cart-modal').classList.add('hidden');
+      document.getElementById('cart-modal').classList.remove('flex');
+    }
+
+    function renderCartItems() {
+      const list = document.getElementById('cart-items-list');
+      if (!cart.length) {
+        list.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">ยังไม่มีรายการอาหารในตะกร้า</p>`;
+        document.getElementById('cart-total-price').textContent = '0 ฿';
+        return;
+      }
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl text-sm">
+          <div>
+            <p class="font-semibold text-slate-800">${item.name}</p>
+            <p class="text-xs text-slate-500">${item.price} ฿ x ${item.qty}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-white border text-xs">-</button>
+            <span class="text-xs font-bold">${item.qty}</span>
+            <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-white border text-xs">+</button>
+          </div>
+        </div>
+      `).join('');
+      const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      document.getElementById('cart-total-price').textContent = `${total} ฿`;
+    }
+
+    function updateCartQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      document.getElementById('cart-badge').textContent = cart.reduce((a, b) => a + b.qty, 0);
+      renderCartItems();
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!cart.length) return alert('กรุณาเลือกอาหารก่อนยืนยัน');
+      const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      const newOrder = {
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        buyerId: currentUser.id,
+        buyerName: document.getElementById('order-buyer-name').value,
+        classroom: document.getElementById('order-classroom').value,
+        shopId: cart[0].shopId,
+        items: [...cart],
+        total,
+        pickupDate: document.getElementById('order-date').value,
+        pickupTime: document.getElementById('order-time').value,
+        status: 'PENDING',
+        reviewed: false,
+        createdAt: new Date().toLocaleString('th-TH')
+      };
+      // Deduct stock
+      cart.forEach(c => {
+        const p = db.products.find(x => x.id === c.productId);
+        if (p) p.stock = Math.max(0, p.stock - c.qty);
+      });
+      db.orders.unshift(newOrder);
+      saveDB();
+      cart = [];
+      document.getElementById('cart-badge').textContent = '0';
+      closeCartModal();
+      setBuyerTab('orders');
+    }
+
+    function renderBuyerOrders() {
+      if (!currentUser) {
+        document.getElementById('buyer-orders-list').innerHTML = `<p class="text-sm text-slate-500">กรุณาเข้าสู่ระบบเพื่อดูประวัติการสั่งซื้อ</p>`;
+        return;
+      }
+      const myOrders = db.orders.filter(o => o.buyerId === currentUser.id);
+      const statusMap = {
+        PENDING: 'รอยืนยันออเดอร์',
+        PREPARING: 'กำลังเตรียมอาหาร',
+        READY: 'อาหารพร้อมรับแล้ว',
+        COMPLETED: 'รับอาหารเรียบร้อย',
+        CANCELLED: 'ยกเลิกแล้ว'
+      };
+      document.getElementById('buyer-orders-list').innerHTML = myOrders.length ? myOrders.map(o => {
+        const shop = db.shops.find(s => s.id === o.shopId);
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-slate-800">${o.id}</span>
+                <span class="text-xs text-brand-600 font-semibold">• ${shop ? shop.name : 'ร้านค้า'}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">${o.items.map(i => `${i.name} (x${i.qty})`).join(', ')}</p>
+              <p class="text-[11px] text-slate-400 mt-1">นัดรับ: ${o.pickupDate} เวลา ${o.pickupTime} น. | ห้อง ${o.classroom}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-600">${statusMap[o.status] || o.status}</span>
+              ${o.status === 'COMPLETED' && !o.reviewed ? `<button onclick="openReviewModal('${o.id}','${o.shopId}')" class="px-3 py-1 rounded-xl bg-amber-400 text-white text-xs font-semibold">ให้คะแนน</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-sm text-slate-400">ยังไม่มีคำสั่งซื้อ</p>`;
+    }
+
+    function openReviewModal(orderId, shopId) {
+      document.getElementById('review-order-id').value = orderId;
+      document.getElementById('review-shop-id').value = shopId;
+      const m = document.getElementById('review-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('review-order-id').value;
+      const shopId = document.getElementById('review-shop-id').value;
+      const rating = Number(document.getElementById('review-rating').value);
+      const comment = document.getElementById('review-comment').value;
+
+      db.reviews.unshift({
+        id: 'r_' + Date.now(),
+        shopId,
+        buyerName: currentUser.name,
+        rating,
+        comment,
+        hidden: false,
+        createdAt: new Date().toLocaleDateString('th-TH')
+      });
+      const ord = db.orders.find(o => o.id === orderId);
+      if (ord) ord.reviewed = true;
+      saveDB();
+      document.getElementById('review-modal').classList.add('hidden');
+      renderBuyerOrders();
+    }
+
+    // ==================== SELLER SYSTEM ====================
+    function openSellerApplyModal() {
+      if (!currentUser) return openAuthModal('login');
+      const m = document.getElementById('seller-apply-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function submitShopApplication(e) {
+      e.preventDefault();
+      const name = document.getElementById('apply-shop-name').value.trim();
+      const desc = document.getElementById('apply-shop-desc').value.trim();
+      db.shops.push({
+        id: 's_' + Date.now(),
+        ownerId: currentUser.id,
+        name, desc,
+        status: 'PENDING',
+        isOpen: false
+      });
+      if (currentUser.role === 'BUYER') {
+        currentUser.role = 'SELLER';
+        const u = db.users.find(x => x.id === currentUser.id);
+        if (u) u.role = 'SELLER';
+        setCurrentUser(currentUser);
+      }
+      saveDB();
+      document.getElementById('seller-apply-modal').classList.add('hidden');
+      switchView('seller');
+    }
+
+    function renderSellerDashboard() {
+      if (!currentUser) return;
+      const myShop = db.shops.find(s => s.ownerId === currentUser.id);
+      const container = document.getElementById('seller-content');
+
+      if (!myShop) {
+        container.innerHTML = `
+          <div class="bg-white p-8 rounded-2xl text-center border border-slate-100">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">คุณยังไม่มีร้านค้าในระบบ</h3>
+            <button onclick="openSellerApplyModal()" class="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-sm font-semibold">สมัครเปิดร้านค้าทันที</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (myShop.status !== 'APPROVED') {
+        container.innerHTML = `
+          <div class="bg-white p-8 rounded-2xl text-center border border-amber-200 bg-amber-50/40">
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">สถานะ: ${myShop.status}</span>
+            <h3 class="text-lg font-bold text-slate-800 mt-3">${myShop.name}</h3>
+            <p class="text-sm text-slate-500 mt-1">ร้านค้าของคุณกำลังรอผู้ดูแลระบบ (ADMIN) ตรวจสอบและอนุมัติก่อนเปิดขาย</p>
+          </div>
+        `;
+        return;
+      }
+
+      const myProducts = db.products.filter(p => p.shopId === myShop.id);
+      const myOrders = db.orders.filter(o => o.shopId === myShop.id);
+      const totalSales = myOrders.filter(o => o.status !== 'CANCELLED').reduce((s, o) => s + o.total, 0);
+
+      container.innerHTML = `
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">${myShop.name}</h2>
+            <p class="text-xs text-slate-500">${myShop.desc}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <p class="text-xs text-slate-400">ยอดขายรวม</p>
+              <p class="text-lg font-bold text-brand-600">${totalSales} ฿</p>
+            </div>
+            <button onclick="toggleShopOpen('${myShop.id}')" class="px-4 py-2 rounded-xl text-xs font-bold ${myShop.isOpen ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700'}">
+              ${myShop.isOpen ? '🟢 ร้านเปิดอยู่ (กดเพื่อปิด)' : '🔴 ร้านปิดอยู่ (กดเพื่อเปิด)'}
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Add & Manage Products -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 space-y-4">
+            <h3 class="font-bold text-base text-slate-800">เพิ่มและจัดการเมนูอาหาร</h3>
+            <form onsubmit="sellerAddProduct(event, '${myShop.id}')" class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl">
+              <input id="sp-name" type="text" required placeholder="ชื่อเมนูอาหาร" class="col-span-2 px-3 py-2 rounded-lg border text-xs bg-white">
+              <select id="sp-cat" class="px-3 py-2 rounded-lg border text-xs bg-white">
+                ${db.categories.filter(c => c !== 'ทั้งหมด').map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+              <input id="sp-price" type="number" required placeholder="ราคา (บาท)" class="px-3 py-2 rounded-lg border text-xs bg-white">
+              <input id="sp-stock" type="number" required placeholder="จำนวนสินค้า" class="px-3 py-2 rounded-lg border text-xs bg-white">
+              <input id="sp-img" type="file" accept="image/*" class="px-2 py-1.5 rounded-lg border text-[11px] bg-white">
+              <button type="submit" class="col-span-2 py-2 rounded-lg bg-brand-500 text-white text-xs font-semibold">+ เพิ่มเมนูใหม่</button>
+            </form>
+            <div class="space-y-2 max-h-80 overflow-y-auto">
+              ${myProducts.map(p => `
+                <div class="flex items-center justify-between p-2.5 border rounded-xl text-xs">
+                  <div class="flex items-center gap-2.5">
+                    <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover">
+                    <div>
+                      <p class="font-bold text-slate-800">${p.name}</p>
+                      <p class="text-slate-400">${p.price} ฿ • คงเหลือ ${p.stock}</p>
+                    </div>
+                  </div>
+                  <button onclick="deleteProduct('${p.id}')" class="text-rose-500 hover:underline">ลบ</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Incoming Orders -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 space-y-4">
+            <h3 class="font-bold text-base text-slate-800">รายการคำสั่งซื้อของร้าน (${myOrders.length})</h3>
+            <div class="space-y-2.5 max-h-[430px] overflow-y-auto">
+              ${myOrders.map(o => `
+                <div class="p-3 border rounded-xl text-xs space-y-2">
+                  <div class="flex justify-between font-bold">
+                    <span>${o.id} - ${o.buyerName} (${o.classroom})</span>
+                    <span class="text-brand-600">${o.total} ฿</span>
+                  </div>
+                  <p class="text-slate-600">${o.items.map(i => `${i.name} x${i.qty}`).join(', ')}</p>
+                  <p class="text-slate-400">เวลารับ: ${o.pickupDate} ${o.pickupTime}</p>
+                  <div class="flex items-center gap-2 pt-1">
+                    <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1 rounded-lg border bg-slate-50 text-xs font-medium">
+                      <option value="PENDING" ${o.status==='PENDING'?'selected':''}>รอยืนยัน</option>
+                      <option value="PREPARING" ${o.status==='PREPARING'?'selected':''}>กำลังทำอาหาร</option>
+                      <option value="READY" ${o.status==='READY'?'selected':''}>พร้อมรับแล้ว</option>
+                      <option value="COMPLETED" ${o.status==='COMPLETED'?'selected':''}>รับอาหารแล้ว</option>
+                      <option value="CANCELLED" ${o.status==='CANCELLED'?'selected':''}>ยกเลิก</option>
+                    </select>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleShopOpen(shopId) {
+      const s = db.shops.find(x => x.id === shopId);
+      if (s) s.isOpen = !s.isOpen;
+      saveDB();
+      renderSellerDashboard();
+    }
+
+    function sellerAddProduct(e, shopId) {
+      e.preventDefault();
+      const fileInput = document.getElementById('sp-img');
+      const saveProd = (imgUrl) => {
+        db.products.unshift({
+          id: 'p_' + Date.now(),
+          shopId,
+          name: document.getElementById('sp-name').value,
+          category: document.getElementById('sp-cat').value,
+          price: Number(document.getElementById('sp-price').value),
+          stock: Number(document.getElementById('sp-stock').value),
+          image: imgUrl || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80'
+        });
+        saveDB();
+        renderSellerDashboard();
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => saveProd(reader.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveProd(null);
+      }
+    }
+
+    function deleteProduct(prodId) {
+      db.products = db.products.filter(p => p.id !== prodId);
+      saveDB();
+      if (!document.getElementById('view-seller').classList.contains('hidden')) renderSellerDashboard();
+      if (!document.getElementById('view-admin').classList.contains('hidden')) renderAdminWorkspace();
+    }
+
+    function updateOrderStatus(orderId, status) {
+      const o = db.orders.find(x => x.id === orderId);
+      if (o) o.status = status;
+      saveDB();
+      if (!document.getElementById('view-seller').classList.contains('hidden')) renderSellerDashboard();
+      if (!document.getElementById('view-admin').classList.contains('hidden')) renderAdminWorkspace();
+    }
+
+    // ==================== ADMIN DASHBOARD (ALL 11 MENUS) ====================
+    function setAdminTab(tab) {
+      currentAdminTab = tab;
+      document.querySelectorAll('.admin-nav').forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? 'admin-nav w-full text-left px-3 py-2 rounded-xl font-semibold bg-brand-50 text-brand-600'
+          : 'admin-nav w-full text-left px-3 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-50';
+      });
+      renderAdminWorkspace();
+    }
+
+    function renderAdminWorkspace() {
+      const ws = document.getElementById('admin-workspace');
+      const totalRevenue = db.orders.filter(o => o.status !== 'CANCELLED').reduce((s, o) => s + o.total, 0);
+
+      if (currentAdminTab === 'overview' || currentAdminTab === 'reports') {
+        ws.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-800 mb-4">${currentAdminTab === 'overview' ? '1. ภาพรวมระบบ FOOD HUB' : '9. รายงานและสถิติยอดขาย'}</h2>
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+            <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100"><p class="text-xs text-slate-500">สมาชิกทั้งหมด</p><p class="text-2xl font-bold text-brand-600">${db.users.length}</p></div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100"><p class="text-xs text-slate-500">ร้านค้าเปิดใช้งาน</p><p class="text-2xl font-bold text-slate-800">${db.shops.filter(s=>s.status==='APPROVED').length}</p></div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100"><p class="text-xs text-slate-500">ร้านค้ารออนุมัติ</p><p class="text-2xl font-bold text-amber-600">${db.shops.filter(s=>s.status==='PENDING').length}</p></div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100"><p class="text-xs text-slate-500">คำสั่งซื้อทั้งหมด</p><p class="text-2xl font-bold text-slate-800">${db.orders.length}</p></div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100"><p class="text-xs text-slate-500">เมนูอาหารทั้งหมด</p><p class="text-2xl font-bold text-slate-800">${db.products.length}</p></div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="text-xs text-slate-500">ยอดขายรวมในระบบ</p><p class="text-2xl font-bold text-emerald-600">${totalRevenue} ฿</p></div>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-100">
+            <p class="text-sm font-bold text-slate-700 mb-3">สถิติยอดสั่งซื้อ (รายวัน / รายสัปดาห์ / รายเดือน)</p>
+            <div class="grid grid-cols-7 gap-2 items-end h-36 pt-4 px-2 bg-slate-50 rounded-xl">
+              ${['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].map((d, i) => {
+                const h = [45, 70, 55, 90, 100, 30, 25][i];
+                return `<div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div style="height:${h}%" class="w-full max-w-[32px] bg-brand-400 rounded-t-lg"></div>
+                  <span class="text-[11px] text-slate-500">${d}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (currentAdminTab === 'users') {
+        ws.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-800 mb-4">2. จัดการสมาชิกและสิทธิ์ผู้ใช้งาน</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-500">
+                <tr><th class="p-2.5">ชื่อ</th><th class="p-2.5">อีเมล</th><th class="p-2.5">บทบาท</th><th class="p-2.5">สถานะ</th><th class="p-2.5">จัดการ</th></tr>
+              </thead>
+              <tbody class="divide-y">
+                ${db.users.map(u => `
+                  <tr>
+                    <td class="p-2.5 font-semibold">${u.name}</td>
+                    <td class="p-2.5">${u.email}</td>
+                    <td class="p-2.5">
+                      <select onchange="adminChangeRole('${u.id}', this.value)" class="border rounded px-2 py-1">
+                        <option value="BUYER" ${u.role==='BUYER'?'selected':''}>BUYER</option>
+                        <option value="SELLER" ${u.role==='SELLER'?'selected':''}>SELLER</option>
+                        <option value="ADMIN" ${u.role==='ADMIN'?'selected':''}>ADMIN</option>
+                      </select>
+                    </td>
+                    <td class="p-2.5">${u.status}</td>
+                    <td class="p-2.5 space-x-2">
+                      <button onclick="adminToggleUserStatus('${u.id}')" class="text-amber-600 hover:underline">${u.status==='ACTIVE'?'ระงับบัญชี':'ปลดระงับ'}</button>
+                      <button onclick="adminDeleteUser('${u.id}')" class="text-rose-600 hover:underline">ลบ</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (currentAdminTab === 'shops' || currentAdminTab === 'approve') {
+        const list = currentAdminTab === 'approve' ? db.shops.filter(s => s.status === 'PENDING') : db.shops;
+        ws.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-800 mb-4">${currentAdminTab === 'approve' ? '4. อนุมัติร้านค้าสมัครใหม่' : '3. จัดการร้านค้าทั้งหมด'}</h2>
+          <div class="space-y-3">
+            ${list.length ? list.map(s => `
+              <div class="p-4 border rounded-2xl flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 class="font-bold text-sm">${s.name} <span class="text-xs px-2 py-0.5 rounded bg-slate-100">${s.status}</span></h4>
+                  <p class="text-xs text-slate-500">${s.desc}</p>
+                </div>
+                <div class="flex gap-2 text-xs">
+                  <button onclick="adminSetShopStatus('${s.id}','APPROVED')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white font-semibold">อนุมัติ / เปิดใช้งาน</button>
+                  <button onclick="adminSetShopStatus('${s.id}','SUSPENDED')" class="px-3 py-1.5 rounded-lg bg-rose-500 text-white font-semibold">ระงับ / ไม่อนุมัติ</button>
+                </div>
+              </div>
+            `).join('') : '<p class="text-sm text-slate-400">ไม่มีรายการร้านค้าในหมวดนี้</p>'}
+          </div>
+        `;
+      } else if (currentAdminTab === 'products') {
+        ws.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-800 mb-4">5. จัดการเมนูอาหารและหมวดหมู่</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${db.products.map(p => `
+              <div class="flex items-center justify-between p-3 border rounded-xl text-xs">
+                <div class="flex items-center gap-2.5">
+                  <img src="${p.image}" class="w-12 h-12 rounded-lg object-cover">
+                  <div>
+                    <p class="font-bold">${p.name}</p>
+                    <p class="text-slate-400">${p.category} • ${p.price} ฿</p>
+                  </div>
+                </div>
+                <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 rounded bg-rose-50 text-rose-600 font-semibold">ลบเมนู</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentAdminTab === 'orders') {
+        ws.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-800 mb-4">6. จัดการคำสั่งซื้อทั้งหมด</h2>
+          <div class="space-y-2.5">
+            ${db.orders.map(o => `
+              <div class="p-3 border rounded-xl text-xs flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <p class="font-bold">${o.id} • ${o.buyerName} (${o.classroom})</p>
+                  <p class="text-slate-500">ยอดรวม ${o.total} ฿ | รับ ${o.pickupDate} ${o.pickupTime}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-600 font-semibold">${o.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentAdminTab === 'reviews') {
+        ws.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-800 mb-4">7. จัดการรีวิวและความคิดเห็น</h2>
+          <div class="space-y-2.5">
+            ${db.reviews.map(r => `
+              <div class="p-3 border rounded-xl text-xs flex justify-between items-center">
+                <div>
+                  <p class="font-bold">${r.buyerName} • ⭐ ${r.rating}/5 ${r.hidden ? '<span class="text-rose-500">(ซ่อนอยู่)</span>' : ''}</p>
+                  <p class="text-slate-600">${r.comment}</p>
+                </div>
+                <div class="space-x-2">
+                  <button onclick="adminToggleReview('${r.id}')" class="text-amber-600 hover:underline">${r.hidden ? 'แสดง' : 'ซ่อน'}</button>
+                  <button onclick="adminDeleteReview('${r.id}')" class="text-rose-600 hover:underline">ลบ</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentAdminTab === 'announcements') {
+        ws.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-800 mb-4">8. ประกาศข่าวสารหน้าเว็บไซต์</h2>
+          <form onsubmit="adminAddAnnouncement(event)" class="flex gap-2 mb-4">
+            <input id="new-ann-text" type="text" required placeholder="พิมพ์ข้อความประกาศ..." class="flex-1 px-3.5 py-2 rounded-xl border text-xs">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-semibold">เผยแพร่ประกาศ</button>
+          </form>
+          <div class="space-y-2">
+            ${db.announcements.map(a => `
+              <div class="p-3 border rounded-xl text-xs flex justify-between items-center">
+                <span>${a.title}</span>
+                <button onclick="adminDeleteAnnouncement('${a.id}')" class="text-rose-600 hover:underline">ลบ</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentAdminTab === 'settings') {
+        ws.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-800 mb-4">10. ตั้งค่าระบบ FOOD HUB</h2>
+          <div class="space-y-3 max-w-md text-xs">
+            <div>
+              <label class="block font-medium mb-1">ชื่อโรงเรียน</label>
+              <input id="set-school-name" value="${db.settings.schoolName}" class="w-full px-3 py-2 border rounded-xl">
+            </div>
+            <button onclick="db.settings.schoolName=document.getElementById('set-school-name').value;saveDB();alert('บันทึกการตั้งค่าแล้ว')" class="px-4 py-2 rounded-xl bg-brand-500 text-white font-semibold">บันทึกการตั้งค่า</button>
+          </div>
+        `;
+      }
+    }
+
+    function adminChangeRole(uid, role) {
+      const u = db.users.find(x => x.id === uid);
+      if (u) u.role = role;
+      saveDB();
+    }
+    function adminToggleUserStatus(uid) {
+      const u = db.users.find(x => x.id === uid);
+      if (u) u.status = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+      saveDB(); renderAdminWorkspace();
+    }
+    function adminDeleteUser(uid) {
+      db.users = db.users.filter(x => x.id !== uid);
+      saveDB(); renderAdminWorkspace();
+    }
+    function adminSetShopStatus(sid, status) {
+      const s = db.shops.find(x => x.id === sid);
+      if (s) { s.status = status; s.isOpen = status === 'APPROVED'; }
+      saveDB(); renderAdminWorkspace();
+    }
+    function adminToggleReview(rid) {
+      const r = db.reviews.find(x => x.id === rid);
+      if (r) r.hidden = !r.hidden;
+      saveDB(); renderAdminWorkspace();
+    }
+    function adminDeleteReview(rid) {
+      db.reviews = db.reviews.filter(x => x.id !== rid);
+      saveDB(); renderAdminWorkspace();
+    }
+    function adminAddAnnouncement(e) {
+      e.preventDefault();
+      db.announcements.forEach(a => a.active = false);
+      db.announcements.unshift({ id: 'a_' + Date.now(), title: document.getElementById('new-ann-text').value, active: true });
+      saveDB(); renderAnnouncements(); renderAdminWorkspace();
+    }
+    function adminDeleteAnnouncement(aid) {
+      db.announcements = db.announcements.filter(a => a.id !== aid);
+      saveDB(); renderAnnouncements(); renderAdminWorkspace();
+    }
+
+    // INIT
+    updateUIForUser();
+    renderMarketplace();
+  </script>
+</body>
+</html>
